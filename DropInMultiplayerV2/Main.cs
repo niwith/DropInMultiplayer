@@ -40,7 +40,7 @@ namespace DropInMultiplayer
     {
         public const string PluginGUID = "com.niwith.DropInMultiplayer";
         public const string PluginName = "Drop In Multiplayer";
-        public const string PluginVersion = "4.2.1";
+        public const string PluginVersion = "4.2.2";
 
         private const string HelpHelpText = "Usage: help {command}\nDescription: Prints help text for command";
         private const string JoinAsHelpText = "Usage: join_as {survivor} {player (optional)}\nDescription: Join in-progress run as the given survivor";
@@ -83,7 +83,7 @@ namespace DropInMultiplayer
         private static void SetupEventHandlers()
         {
             RoR2.Run.onRunStartGlobal += Run_onRunStartGlobal;
-            On.RoR2.Console.RunCmd += Console_RunCmd;
+            On.RoR2.Console.RunCmd_ConsoleInternalCommandArgs += Console_RunCmd;
             On.RoR2.Run.SetupUserCharacterMaster += Run_SetupUserCharacterMaster;
             NetworkUser.onPostNetworkUserStart += NetworkUser_onPostNetworkUserStart;
 
@@ -141,9 +141,13 @@ namespace DropInMultiplayer
             }
         }
 
-        private static void Console_RunCmd(On.RoR2.Console.orig_RunCmd orig, RoR2.Console self, RoR2.Console.CmdSender sender, string concommandName, List<string> userArgs)
+        private static void Console_RunCmd(On.RoR2.Console.orig_RunCmd_ConsoleInternalCommandArgs orig, RoR2.Console self, RoR2.ConsoleInternalCommandArgs args)
         {
-            orig(self, sender, concommandName, userArgs);
+            orig(self, args);
+            
+            RoR2.Console.CmdSender sender = args.sender;
+            string concommandName = args.commandName;
+            List<string> userArgs = args.args;
 
             if (!NetworkServer.active || Run.instance == null)
             {
