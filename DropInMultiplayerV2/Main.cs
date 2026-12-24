@@ -784,7 +784,16 @@ namespace DropInMultiplayer
 
         private static IEnumerator SpawnPlayerAsRandomInternal(NetworkUser player)
         {
+            // The client sends its loadout and body preference before it acknowledges the stage. The loadout is only copied
+            // to the master once, when the master is created, so spawning earlier leaves the player on default skills and skin
+            yield return new WaitUntil(() => !player || player.serverIsClientLoaded);
             yield return new WaitForSeconds(0.1f);
+
+            // Player left, or was already spawned with join_as, while we were waiting
+            if (!player || player.master)
+            {
+                yield break;
+            }
             SpawnPlayerWithBody(player, BodyCatalog.FindBodyIndex(GetAvailibleSurvivorForPlayerByName(player, "random").bodyPrefab));
         }
 
